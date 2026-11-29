@@ -1,0 +1,74 @@
+---
+# Source: devops-flask-api/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: end-to-end-devops-project-cm
+data:
+  FLASK_PORT: "5001"
+
+---
+# Source: devops-flask-api/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: end-to-end-devops-project-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: end-to-end-devops-project
+  ports:
+    - port: 5001
+      targetPort: 5001
+---
+# Source: devops-flask-api/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: end-to-end-devops-project-deploy
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: end-to-end-devops-project
+  template:
+    metadata:
+      labels:
+        app: end-to-end-devops-project
+    spec:
+      containers:
+        - name: flask-container
+          image: "sammybaransi537/end-to-end-devops-project:gha-7"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5001
+          envFrom:
+            - configMapRef:
+                name: end-to-end-devops-project-cm
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+
+---
+# Source: devops-flask-api/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: end-to-end-devops-project-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: dev.devops.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: end-to-end-devops-project-svc
+            port:
+              number: 5001
