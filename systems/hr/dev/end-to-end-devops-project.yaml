@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
         - name: flask-container
-          image: "sammybaransi537/end-to-end-devops-project:gha-10"
+          image: "sammybaransi537/end-to-end-devops-project:gha-11"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5001
