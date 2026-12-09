@@ -27,7 +27,7 @@ kind: Deployment
 metadata:
   name: end-to-end-devops-project-deploy
 spec:
-  replicas: 5
+  replicas: 3
   selector:
     matchLabels:
       app: end-to-end-devops-project
@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
         - name: flask-container
-          image: "sammybaransi537/end-to-end-devops-project:gha-12"
+          image: "sammybaransi537/end-to-end-devops-project:gha-13"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5001
